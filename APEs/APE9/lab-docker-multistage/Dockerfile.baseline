@@ -1,0 +1,21 @@
+# Imagen de referencia SIN optimizar (una sola etapa) para Actividad 5.
+# Conserva el SDK completo de Go, utilidades Debian, código fuente,
+# caché de módulos y símbolos de depuración, y se ejecuta como root.
+FROM golang:1.23-bookworm
+
+WORKDIR /app
+
+# Copia todo el contexto (respetando .dockerignore) antes de descargar módulos:
+# cualquier cambio de código invalida el caché de dependencias.
+COPY . .
+
+RUN go mod tidy && go build -o /app/server ./cmd/server
+
+ENV APP_ENV=production \
+    APP_PORT=8080 \
+    LOG_LEVEL=info
+
+EXPOSE 8080
+
+ENTRYPOINT ["/app/server"]
+CMD ["-greeting", "API REST Multicapa (baseline sin optimizar)"]
